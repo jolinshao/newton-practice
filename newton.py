@@ -2,26 +2,27 @@ import scipy.differentiate
 import numpy as np
 
 def optimize(x, f):
-    """ Find a stationary point of a univariate function using Newton's method. 
-    variables:
-    x: starting value of the iteration
-    f: function to optimize
-    """
-    
-    def deriv(g):
-        """ Find the derivative of the function g. """
-        return lambda x: (g(x + 0.0001) - g(x)) / 0.0001
-    
-    f_prime = deriv(f)
-    f_double_prime = deriv(f_prime)
+    """Find a stationary point of a univariate function using Newton's method."""
+
+    def first_derivative(g, x, h=1e-4):
+        """Approximate the first derivative using a centered difference."""
+        return (g(x + h) - g(x - h)) / (2 * h)
+
+    def second_derivative(g, x, h=1e-4):
+        """Approximate the second derivative using a centered difference."""
+        return (g(x + h) - 2 * g(x) + g(x - h)) / h**2
 
     x_new = x
+
     while True:
-        x_new = x - f_prime(x) / f_double_prime(x)
+        x_new = x - first_derivative(f, x) / second_derivative(f, x)
+
         if abs(x_new - x) < 0.00001:
             x = x_new
             break
+
         x = x_new
+
     return x_new
 
 
